@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contador de Palabras ❄️</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a1929 0%, #1a3a4a 50%, #0d2d3a 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+
+
+        .container {
+            background: rgba(15, 40, 60, 0.95);
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 900px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(33, 150, 243, 0.2), 
+                        inset 0 0 30px rgba(129, 212, 250, 0.1);
+            border: 2px solid rgba(129, 212, 250, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            color: #81d4fa;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-shadow: 0 0 20px rgba(129, 212, 250, 0.5), 
+                         0 0 40px rgba(33, 150, 243, 0.3);
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #b3e5fc;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+            text-shadow: 0 0 10px rgba(129, 212, 250, 0.3);
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 250px;
+            padding: 20px;
+            border: 2px solid #4dd0e1;
+            border-radius: 20px;
+            font-size: 16px;
+            resize: vertical;
+            background: rgba(13, 45, 58, 0.8);
+            color: #b3e5fc;
+            transition: all 0.3s;
+            backdrop-filter: blur(5px);
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #81d4fa;
+            box-shadow: 0 0 30px rgba(129, 212, 250, 0.4), 
+                        inset 0 0 20px rgba(77, 208, 225, 0.1);
+            background: rgba(13, 45, 58, 0.95);
+        }
+
+        textarea::placeholder {
+            color: #4db8e8;
+        }
+
+        .meta-selector {
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(33, 150, 243, 0.1);
+            border-radius: 15px;
+            border: 2px solid rgba(129, 212, 250, 0.3);
+        }
+
+        .meta-selector label {
+            color: #81d4fa;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-right: 15px;
+        }
+
+        .meta-selector select {
+            padding: 10px 20px;
+            border: 2px solid #4dd0e1;
+            border-radius: 10px;
+            background: rgba(13, 45, 58, 0.8);
+            color: #81d4fa;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .meta-selector select:hover {
+            border-color: #81d4fa;
+            background: rgba(13, 45, 58, 0.95);
+            box-shadow: 0 0 15px rgba(129, 212, 250, 0.3);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(33, 150, 243, 0.15) 0%, rgba(77, 208, 225, 0.1) 100%);
+            padding: 25px;
+            border-radius: 20px;
+            text-align: center;
+            border: 2px solid rgba(129, 212, 250, 0.3);
+            transition: transform 0.3s;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 0 20px rgba(33, 150, 243, 0.1);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(33, 150, 243, 0.25), 
+                        0 0 20px rgba(129, 212, 250, 0.2);
+            border-color: rgba(129, 212, 250, 0.6);
+        }
+
+        .stat-label {
+            color: #81d4fa;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 0 0 10px rgba(129, 212, 250, 0.3);
+        }
+
+        .stat-value {
+            color: #00e5ff;
+            font-size: 2.5em;
+            font-weight: bold;
+            text-shadow: 0 0 20px rgba(0, 229, 255, 0.5);
+        }
+
+        .message-box {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .message-success {
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.2) 0%, rgba(129, 212, 250, 0.15) 100%);
+            color: #4caf50;
+            border: 2px solid #4caf50;
+            box-shadow: 0 0 20px rgba(76, 175, 80, 0.3);
+            text-shadow: 0 0 10px rgba(76, 175, 80, 0.5);
+        }
+
+        .message-warning {
+            background: linear-gradient(135deg, rgba(33, 150, 243, 0.15) 0%, rgba(77, 208, 225, 0.1) 100%);
+            color: #81d4fa;
+            border: 2px solid #4dd0e1;
+            box-shadow: 0 0 20px rgba(33, 150, 243, 0.2);
+            text-shadow: 0 0 10px rgba(129, 212, 250, 0.3);
+        }
+
+        .density-list {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(33, 150, 243, 0.1);
+            border-radius: 15px;
+            border: 2px solid rgba(129, 212, 250, 0.3);
+            max-height: 300px;
+            overflow-y: auto;
+            backdrop-filter: blur(5px);
+        }
+
+        .density-list h3 {
+            color: #81d4fa;
+            margin-bottom: 15px;
+            text-align: center;
+            text-shadow: 0 0 10px rgba(129, 212, 250, 0.3);
+        }
+
+        .density-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            margin: 5px 0;
+            background: rgba(13, 45, 58, 0.6);
+            border-radius: 10px;
+            color: #81d4fa;
+            border-left: 3px solid #4dd0e1;
+        }
+
+        .density-word {
+            font-weight: bold;
+            color: #00e5ff;
+        }
+
+        .density-count {
+            color: #81d4fa;
+        }
+
+        .section {
+            margin-top: 40px;
+            padding: 30px;
+            background: linear-gradient(135deg, rgba(33, 150, 243, 0.1) 0%, rgba(77, 208, 225, 0.05) 100%);
+            border-radius: 20px;
+            border: 2px solid rgba(129, 212, 250, 0.3);
+            backdrop-filter: blur(5px);
+        }
+
+        .section-title {
+            color: #81d4fa;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 15px rgba(129, 212, 250, 0.4);
+        }
+
+        .playlist-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .playlist-btn {
+            padding: 15px 20px;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #0288d1, #0097a7);
+            color: white;
+            font-weight: bold;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            box-shadow: 0 4px 15px rgba(33, 150, 243, 0.3);
+        }
+
+        .playlist-btn:hover {
+            transform: scale(1.08);
+            box-shadow: 0 10px 30px rgba(33, 150, 243, 0.5),
+                        0 0 20px rgba(129, 212, 250, 0.4);
+            background: linear-gradient(135deg, #01579b, #006064);
+        }
+
+        .tips-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .tip-card {
+            background: rgba(13, 45, 58, 0.8);
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid rgba(129, 212, 250, 0.3);
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            width: 100%;
+            max-width: 400px;
+            backdrop-filter: blur(5px);
+        }
+
+        .tip-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(33, 150, 243, 0.3),
+                        0 0 20px rgba(129, 212, 250, 0.2);
+            border-color: rgba(129, 212, 250, 0.6);
+        }
+
+        .tip-front {
+            color: #81d4fa;
+            font-weight: bold;
+            font-size: 1.3em;
+            text-transform: uppercase;
+            text-shadow: 0 0 10px rgba(129, 212, 250, 0.3);
+        }
+
+        .tip-back {
+            color: #00e5ff;
+            font-size: 1.1em;
+            display: none;
+            animation: tipFlip 0.6s;
+            text-shadow: 0 0 10px rgba(0, 229, 255, 0.3);
+        }
+
+        @keyframes tipFlip {
+            0% { opacity: 0; transform: rotateY(90deg); }
+            100% { opacity: 1; transform: rotateY(0deg); }
+        }
+
+        .tip-card.revealed .tip-front {
+            display: none;
+        }
+
+        .tip-card.revealed .tip-back {
+            display: block;
+        }
+
+        .tip-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #0288d1, #0097a7);
+            color: white;
+            font-weight: bold;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(33, 150, 243, 0.3);
+        }
+
+        .tip-btn:hover {
+            transform: scale(1.08);
+            box-shadow: 0 10px 25px rgba(33, 150, 243, 0.5),
+                        0 0 15px rgba(129, 212, 250, 0.3);
+        }
+
+        .game-container {
+            background: rgba(13, 45, 58, 0.8);
+            padding: 30px;
+            border-radius: 20px;
+            border: 2px solid rgba(129, 212, 250, 0.3);
+            text-align: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 30px 0;
+            max-width: 300px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .game-cell {
+            width: 80px;
+            height: 80px;
+            border: 2px solid #4dd0e1;
+            border-radius: 15px;
+            background: rgba(13, 45, 58, 0.9);
+            font-size: 2em;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: bold;
+            color: #81d4fa;
+            text-shadow: 0 0 10px rgba(129, 212, 250, 0.5);
+        }
+
+        .game-cell:hover {
+            background: rgba(33, 150, 243, 0.2);
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(129, 212, 250, 0.3);
+            border-color: #81d4fa;
+        }
+
+        .game-status {
+            font-size: 1.3em;
+            color: #81d4fa;
+            font-weight: bold;
+            margin: 20px 0;
+            min-height: 30px;
+            text-shadow: 0 0 10px rgba(129, 212, 250, 0.3);
+        }
+
+        .game-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .game-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            background: #0288d1;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(33, 150, 243, 0.3);
+        }
+
+        .game-btn:hover {
+            background: #01579b;
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(33, 150, 243, 0.4);
+        }
+
+        .game-stats {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            margin: 20px 0;
+            font-weight: bold;
+            color: #81d4fa;
+            font-size: 1.2em;
+            text-shadow: 0 0 10px rgba(129, 212, 250, 0.3);
+        }
+
+        .difficulty-selector {
+            margin: 20px 0;
+            font-weight: bold;
+            color: #81d4fa;
+            font-size: 1.1em;
+        }
+
+        .difficulty-selector select {
+            padding: 8px 15px;
+            border: 2px solid #4dd0e1;
+            border-radius: 10px;
+            background: rgba(13, 45, 58, 0.8);
+            color: #81d4fa;
+            font-weight: bold;
+            cursor: pointer;
+            margin-left: 10px;
+            transition: all 0.3s;
+        }
+
+        .difficulty-selector select:hover {
+            border-color: #81d4fa;
+            box-shadow: 0 0 10px rgba(129, 212, 250, 0.3);
+        }
+
+        .finale {
+            margin-top: 40px;
+            padding: 40px;
+            background: linear-gradient(135deg, rgba(33, 150, 243, 0.2) 0%, rgba(77, 208, 225, 0.15) 100%);
+            border-radius: 20px;
+            border: 2px solid rgba(129, 212, 250, 0.4);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 0 30px rgba(33, 150, 243, 0.2),
+                        inset 0 0 30px rgba(129, 212, 250, 0.1);
+        }
+
+        .confetti {
+            position: fixed;
+            pointer-events: none;
+            font-size: 2em;
+            z-index: 1000;
+            text-shadow: 0 0 10px rgba(129, 212, 250, 0.5);
+        }
+
+        .finale-text {
+            color: #81d4fa;
+            font-size: 2.5em;
+            font-weight: bold;
+            text-shadow: 0 0 20px rgba(129, 212, 250, 0.5),
+                         0 0 40px rgba(33, 150, 243, 0.3);
+            margin-bottom: 20px;
+            z-index: 10;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .finale-subtext {
+            color: #b3e5fc;
+            font-size: 1.5em;
+            z-index: 10;
+            margin: 20px 0;
+            text-shadow: 0 0 10px rgba(129, 212, 250, 0.3);
+        }
+
+        .pulse-btn {
+            background: linear-gradient(135deg, #0288d1, #0097a7);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 10;
+            transition: all 0.3s;
+            animation: pulse 1s infinite;
+            box-shadow: 0 4px 15px rgba(33, 150, 243, 0.4);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .pulse-btn:hover {
+            animation: none;
+            transform: scale(1.15);
+            box-shadow: 0 8px 25px rgba(33, 150, 243, 0.6),
+                        0 0 20px rgba(129, 212, 250, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Contador de Palabras</h1>
+        <p class="subtitle">Y algo mas, probablemente nada bueno...</p>
+
+        <div class="meta-selector">
+            <label>Meta de palabras:</label>
+            <select id="wordGoal">
+                <option value="0">Sin Meta</option>
+                <option value="100">100 palabras</option>
+                <option value="200">200 palabras</option>
+                <option value="300">300 palabras</option>
+                <option value="400">400 palabras</option>
+                <option value="500">500 palabras</option>
+                <option value="600">600 palabras</option>
+                <option value="700">700 palabras</option>
+                <option value="800">800 palabras</option>
+                <option value="900">900 palabras</option>
+                <option value="1000">1000 palabras</option>
+                <option value="1500">1500 palabras</option>
+                <option value="2000">2000 palabras</option>
+            </select>
+        </div>
+
+        <textarea id="textInput" placeholder="Empieza a escribir aquí..."></textarea>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Palabras</div>
+                <div class="stat-value" id="wordCount">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Caracteres</div>
+                <div class="stat-value" id="charCount">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Sin espacios</div>
+                <div class="stat-value" id="charNoSpaces">0</div>
+            </div>
+        </div>
+
+        <div class="message-box" id="messageBox"></div>
+
+        <div class="density-list" id="densityList" style="display: none;">
+            <h3>Top 10 Palabras Más Usadas</h3>
+            <div id="densityContent"></div>
+        </div>
+
+        <!-- PLAYLISTS SECTION -->
+        <div class="section">
+            <div class="section-title">🎶</div>
+            <div class="playlist-grid">
+                <button class="playlist-btn" onclick="openPlaylist('https://open.spotify.com/playlist/0wQeKguG8IlrzQGHwlpipq?si=SszevL_bSrWVU174U363Wg&pi=jrUW7Ea6TTqD7&nd=1&dlsi=f796e4d4ed5d4e6e')">🤍🪶</button>
+                <button class="playlist-btn" onclick="openPlaylist('https://open.spotify.com/playlist/4Vj9opjV4ZwXsFuzvKrFeh?si=hQGWeRY8QyKAbxtcEPiPSQ&pi=0MPST6WVSe-Hh&nd=1&dlsi=1636e6c259154f5a')">💙⚔️</button>
+                <button class="playlist-btn" onclick="openPlaylist('https://open.spotify.com/playlist/0k6Ptl1zR4UcTupCqhMvQo?si=-9Ztn5BaTx-hB788yDyqsA&nd=1&dlsi=f260bed98c034e1d')">🍁❄️</button>
+                <button class="playlist-btn" onclick="openPlaylist('https://open.spotify.com/playlist/1teZwwAvIvhA1Lz1TR4ZSQ?si=Tb45wHC-ScKqGpUm3s5faA&nd=1&dlsi=dee1372e05be4011')">💟🪻</button>
+                <button class="playlist-btn" onclick="openPlaylist('https://open.spotify.com/playlist/0HT1qtj63FZJRWs07uDtCF?si=1sBag8pXTKOKZ8CZIPDhMA&pi=U5xBCrVrR3S6L&nd=1&dlsi=34ff9dfbc42e49a4')">🌸</button>
+                <button class="playlist-btn" onclick="openPlaylist('https://open.spotify.com/playlist/6CFCf5OZ5bjmxGrJPVs3U9?si=iqhWpcAjR5CMWb0G1WbvdA&nd=1&dlsi=4b32942c67064815')">🌼</button>
+            </div>
+        </div>
+
+        <!-- TIPS SECTION -->
+        <div class="section">
+            <div class="section-title">✨ Consejos ✨</div>
+            <div class="tips-container">
+                <div class="tip-card" id="tipCard">
+                    <div class="tip-front">Consejo</div>
+                    <div class="tip-back"></div>
+                </div>
+                <button class="tip-btn" onclick="nextTip()">Siguiente Consejo →</button>
+            </div>
+        </div>
+
+        <!-- MINIGAME SECTION -->
+        <div class="section">
+            <div class="section-title">🎮</div>
+            <div class="game-container">
+                <p style="color: #81d4fa; font-size: 1.2em; margin-bottom: 10px;">Juega contra la máquina (eres X, ella es O)</p>
+                <div class="difficulty-selector">
+                    Dificultad:
+                    <select id="difficultySelect" onchange="changeDifficulty()">
+                        <option value="easy">Fácil</option>
+                        <option value="medium" selected>Normal</option>
+                        <option value="hard">Difícil</option>
+                    </select>
+                </div>
+                <div class="game-stats">
+                    <div>🏆 Victorias: <span id="wins">0</span></div>
+                    <div>⚔️ Derrotas: <span id="losses">0</span></div>
+                </div>
+                <div class="game-board" id="gameBoard"></div>
+                <div class="game-status" id="gameStatus">Tu turno</div>
+                <div class="game-buttons">
+                    <button class="game-btn" onclick="resetGame()">Nuevo Juego</button>
+                    <button class="game-btn" onclick="resetStats()">Resetear Estadísticas</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- FINALE SECTION -->
+        <div class="finale" id="finale">
+            <div class="finale-text">¡Gracias! ❄️</div>
+            <div class="finale-subtext">Gracias por escribir donde yo no alcanzaba.</div>
+            <button class="pulse-btn" onclick="triggerHeartRain()"> ❄️</button>
+        </div>
+    </div>
+
+    <script>
+        // WORD COUNTER
+        const textInput = document.getElementById('textInput');
+        const wordCount = document.getElementById('wordCount');
+        const charCount = document.getElementById('charCount');
+        const charNoSpaces = document.getElementById('charNoSpaces');
+        const wordGoal = document.getElementById('wordGoal');
+        const messageBox = document.getElementById('messageBox');
+        const densityList = document.getElementById('densityList');
+        const densityContent = document.getElementById('densityContent');
+
+        // Mensajes aleatorios combinados
+        const allMessages = [
+            // Mensajes de progreso/ánimo
+            { type: 'warning', text: "Te falta poco, sigue trabajando perra" },
+            { type: 'warning', text: "¿Ya te cansaste? Sigues {remaining} palabras atrás, muévete " },
+            { type: 'warning', text: "Uy, necesitas {remaining} palabras más... ¿qué esperas?" },
+            { type: 'warning', text: "Faltan {remaining} palabras. No me decepciones ahora" },
+            { type: 'warning', text: "¿En serio? Todavía faltan {remaining} palabras, hazlo mejor" },
+            { type: 'warning', text: "Mija, te faltan {remaining} palabras. Ponte las pilas" },
+            { type: 'warning', text: "{remaining} palabras más y ya. ¿Tan difícil es" },
+            { type: 'warning', text: "Necesitas {remaining} palabras más. Yo creo en ti... creo" },
+            { type: 'warning', text: "Te faltan {remaining} palabras. No me hagas esperarte toda la noche trakaaa" },
+            { type: 'warning', text: "Solo {remaining} palabras más, puedes hacerlo, supongo " },
+            { type: 'warning', text: "Vamos, {remaining} palabras más y eres libre " },
+            { type: 'warning', text: "Aún faltan {remaining} palabras, no te rindas ahora " },
+            { type: 'warning', text: "{remaining} palabras restantes. ¿Qué estás esperando? " },
+            { type: 'warning', text: "Ándale pues, solo {remaining} palabras más " },
+            { type: 'warning', text: "Te quedan {remaining} palabras, tú puedes " },
+            // Mensajes de éxito
+            { type: 'success', text: "LIstoooo, ahora a comer un pan con quesito" },
+            { type: 'success', text: "¡YAAAAS!" },
+            { type: 'success', text: "彼の母親を殺すにはとても小さすぎるように見える!" },
+            { type: 'success', text: "Se metio otro pejelagarto" },
+            { type: 'success', text: "YEEEI ERES LIBRE" },
+            { type: 'success', text: "¡Meta completada!" },
+            { type: 'success', text: "¡Impresionante! Has superado la meta" },
+            { type: 'success', text: "¡Slaaaaaaaaay queen!" },
+            { type: 'success', text: "GRITALOOOOOO" },
+            { type: 'success', text: "Felicidades, un problema menos." },
+            { type: 'success', text: "Ahora si, te ganaste tres horas de tik toks" },
+            { type: 'success', text: "So proud of you" },
+            { type: 'success', text: "Eres pura magia" },
+            { type: 'success', text: "¡Así se hace, crack!" },
+            { type: 'success', text: "¡Eres una máquina de escribir!" }
+        ];
+
+        // Función para obtener un mensaje aleatorio
+        function getRandomMessage(remaining) {
+            const messages = remaining > 0 
+                ? allMessages.filter(m => m.type === 'warning')
+                : allMessages.filter(m => m.type === 'success');
+            
+            const randomMsg = messages[Math.floor(Math.random() * messages.length)];
+            return randomMsg.text.replace('{remaining}', remaining);
+        }
+
+        function countWords(text) {
+            if (!text.trim()) return 0;
+            return text.trim().split(/\s+/).filter(word => word.length > 0).length;
+        }
+
+        function getWordFrequency(text) {
+            if (!text.trim()) return {};
+            
+            const words = text.toLowerCase()
+                .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()¿?¡!"""'']/g, '')
+                .split(/\s+/)
+                .filter(word => word.length > 2);
+            
+            const frequency = {};
+            words.forEach(word => {
+                frequency[word] = (frequency[word] || 0) + 1;
+            });
+            
+            return frequency;
+        }
+
+        function updateDensity(text) {
+            const frequency = getWordFrequency(text);
+            const sorted = Object.entries(frequency)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 10);
+            
+            if (sorted.length === 0) {
+                densityList.style.display = 'none';
+                return;
+            }
+            
+            densityList.style.display = 'block';
+            densityContent.innerHTML = sorted.map(([word, count]) => `
+                <div class="density-item">
+                    <span class="density-word">${word}</span>
+                    <span class="density-count">${count} veces</span>
+                </div>
+            `).join('');
+        }
+
+        function updateStats() {
+            const text = textInput.value;
+            const words = countWords(text);
+            const chars = text.length;
+            const charsNoSpace = text.replace(/\s/g, '').length;
+            const goal = parseInt(wordGoal.value);
+
+            wordCount.textContent = words;
+            charCount.textContent = chars;
+            charNoSpaces.textContent = charsNoSpace;
+
+            if (goal === 0 || words === 0) {
+                messageBox.textContent = '';
+                messageBox.className = 'message-box';
+            } else if (words >= goal) {
+                messageBox.textContent = getRandomMessage(0);
+                messageBox.className = 'message-box message-success';
+            } else {
+                const remaining = goal - words;
+                messageBox.textContent = getRandomMessage(remaining);
+                messageBox.className = 'message-box message-warning';
+            }
+
+            updateDensity(text);
+        }
+
+        textInput.addEventListener('input', updateStats);
+        wordGoal.addEventListener('change', updateStats);
+
+        // PLAYLISTS
+        function openPlaylist(url) {
+            window.open(url, '_blank');
+        }
+
+        // TIPS
+        const tips = [
+            "si algo te da vergüenza, hazlo dos veces y ya será parte de tu personalidad",
+            "no pongas tus metas para año nuevo, ponlas cuando te dé la gana, pero cúmplelas",
+            "no uses calcetines con agujeros, a menos que quieras ventilación emocional",
+            "si no entiendes algo, pregunta... o finge que lo estás googleando",
+            "no pongas excusas, pon cronómetro y hazlo en 15 minutos",
+            "Aprende a decir no, es liberador",
+            "si el día va mal, cambia de playlist, no de mood",
+            "No hay consejo,ponte a hacer lo que tenias que hacer",
+            "If u never try, you'll never know 🎶",
+            "Confía en tu voz, es única",
+            "Un dia vi una vaca vestida de uniforme",
+            "Si te piden mas de 2000 palabras, huye. Es explotacion laboral",
+            "Tu primera versión no tiene que ser perfecta ✨",
+            "Deja que las palabras te sorprendan",
+            "La creatividad necesita libertad",
+            "Inicia el correo con un: Buenas tardes mamawebasooooo",
+            "Iguana, lagarto, lagartijaaaaaaa 🦎",
+            "Mi muñeca me habló, me dijo cosas que no puedo repertir",
+            "You should see me in a crown 🎶",
+            "You should not have done thaaaaaaaat 🎶",
+            "Tuleperaconlapapaya",
+            "La perfección es enemiga de la creación",
+            "Escribe borracho, edita sobrio",
+            "Alguien de verdad lee estas cosas?",
+            "No hay Fuentes? Fuentes: Miami me lo confirmo",
+            "Y si te picas, rascate",
+            "Trabaja, puedes o no mediocre?",
+            "Tu dale con confianza",
+            "Y si hay miedo, hazlo con miedo",
+            "Una vez, alguien confezo que cometio un asesinato",
+            "Fuentes? De Ortiz",
+            "Si no sabes que escribir, escribe lo que no quieres escribir",
+            "HOtel? Trivago.",
+            "Me miraba de la misma forma que antes me veia, entendi que esta guerra la tengo perdida 🎶",
+            "In the fall, we sleep all day 🎶",
+            "Tlabaja mucho, tlabaja manaña hay q tlabajalal",
+            "el universo no tiene prisa, tú tampoco deberías",
+            "haz pausas, no solo en los párrafos, también en la vida",
+            "Hoy me comi una salchipapa, que cosa tan sabrosa",
+            "el chocolate no resuelve problemas, pero tampoco los causa",
+            "si el café no te despierta, tal vez necesitas dormir, no más café",
+            "si no puedes convencer, confunde (pero con estilo)",
+            "no ignores los semáforos, ni las señales de la vida, ni los mensajes de tu mamá",
+            "Y si del cielo te caen limones, aprende a hacer limonada🎶",
+            "no esperes a tener todo resuelto para empezar, empieza y resuélvelo en el camino",
+            "no subestimes el poder de una buena siesta y una buena playlist",
+            "No hay imsonio que soporte dos doxilaminas",
+            "Una vez, alguien confeso un asesinato",
+            "hay libros que ocultan verdades buenas y no tan buenas",
+            "No siempre es buena idea guardar trofeos de caserias pasadas",
+            "si te equivocas, hazlo con convicción, como si fuera parte del plan",
+            "no confíes en alguien que no devuelve el tupper",
+            "si tu ropa combina, probablemente no estás arriesgando lo suficiente",
+            "no compres cosas cuando estás triste, a menos que sea helado",
+            "si algo te da miedo, probablemente vale la pena... excepto nadar con tiburones",
+            "si no sabes qué hacer, limpia algo: el piso, tu mente o tu historial de búsqueda",
+            "no tomes decisiones importantes con hambre, ni con sueño, ni a las tres de la mañana",
+            "No confies como te sientes respecto a ti mismo despues de las 10pm",
+            "No te tomes la vida tan en serio, nadie sale vivo de ella lol",
+            "No hay mejor maestro que el error",
+            "I don't wanna be a soldier, mama 🎶",
+            "I wonder if you hate me, I bet I hate me more 🎶",
+            "Nadie ha muerto por un corazón roto... Pero eso no por eso sales sano",
+            "Did you know Erina is the strongest Joestar?",
+            "no digas 'sí' a todo, a menos que sea pizza gratis",
+            "Mi papá me dijo que si hay problemas, huyes. No lo volvi a ver",
+            "NO estas solo.",
+            "El botón dice 'Enviar', no 'Destruir el mundo'",
+            "Haz listas. Así al menos sabrás qué estás ignorando con buena caligrafia",
+            "No compres cosas solo porque están en oferta. A menos que sea papel higiénico, ahí sí aprovecha",
+            "Haz backup de tus archivos. El universo ama borrar lo que no respaldas",
+            "No subrayes todo el libro. Si todo es importante, nada lo es",
+            "Haz pausas cada 25 minutos. Tu cerebro no es una licuadora industrial",
+            "Si no entiendes el tema, explícaselo a tu perro. Si ladra, es que tampoco entendió",
+            "Si el correo tiene más de tres párrafos, nadie lo va a leer. Ni tú",
+            "No respondas correos con hambre. Podrías renunciar sin querer",
+            "No digas 'lo reviso y te aviso' si sabes que no lo vas a revisar. Mejor di 'lo ignoro y te olvido'",
+            "No trabajes en la pausa del café. El café es sagrado",
+            "Si estás bloqueado, cambia de ambiente. A veces el problema no eres tú, es tu silla",
+            "Haz copias de seguridad. El Excel no tiene sentimientos, solo de venganza",
+            "No dejes para mañana lo que puedes hacer hoy... a menos que sea algo aburrido",
+            "Dos tres trucooooos",
+            "Que las personas sean buenas, no significan que tengan buenas intenciones",
+            "No me gusta el café, si a ti te funciona dale", 
+            "Mi técnica de estudio: leer, llorar, repetir",
+            "Hay conexiones que no se deben forzar",
+            "No eres un robot, no tienes que estar siempre 'on'",
+            "No siempre te debe gustar lo que se te destino antes de nacer",
+            "Si estas triste, no estes triste. Espero haber ayudado",
+            "Echale ganas",
+            "Job 3:11",
+            "El amor no se mendiga. Se cultiva, como las plantas... pero sin rogarle al cactus",
+            "No confundas mariposas con ansiedad. A veces el estómago sabe más que el corazón",
+            "No te enamores del potencial. Enamórate de lo que realmente es",
+            "Si te hace sentir menos, que se quede con sus miserias. No mereces migajas",
+            "La rebelion es el primer paso hacia la libertad",
+            "Nada mas triste que un corazón que se conforma",
+            "Escoger el amor propio no es egoísmo, es supervivencia",
+            "La verdadera libertad se encuentra en la aceptación de nuestra naturaleza mas profunda",
+            "La rebeldía a veces se expresa en lenguaje de pervesion",
+            "Si te escribe solo cuando está aburrido, que se aburra con otro",
+            "No aceptes migajas cuando sabes que mereces el pastel completo",
+            "No confundas 'te extraño' con 'me siento solo y tú contestas rápido'",
+            "Si te da migajas, que se las coma con leche. EStas para panadería completa",
+            "Si te critican por ser diferente, diles que no viniste a ser copia",
+            "No te subestimes. Hasta el aguacate parece raro y cuesta caro",
+            "Imagina si los árboles juzgaran a las flores por ser efímeras",
+            "No eres un proyecto, no necesitas arreglarte para que alguien te quiera",
+            "Vale la pena escapar si regresas con un nuevo amor?", 
+        ];
+
+        let currentTipIndex = -1;
+        let shuffledTips = [];
+
+        function shuffleTips() {
+            shuffledTips = [...tips].sort(() => Math.random() - 0.5);
+            currentTipIndex = -1;
+        }
+
+        function nextTip() {
+            const card = document.getElementById('tipCard');
+            const tipBack = document.querySelector('#tipCard .tip-back');
+            
+            if (currentTipIndex === -1 || shuffledTips.length === 0) {
+                shuffleTips();
+            }
+            
+            if (card.classList.contains('revealed')) {
+                card.classList.remove('revealed');
+                setTimeout(() => {
+                    currentTipIndex = (currentTipIndex + 1) % shuffledTips.length;
+                    tipBack.textContent = shuffledTips[currentTipIndex];
+                    card.classList.add('revealed');
+                }, 300);
+            } else {
+                currentTipIndex = (currentTipIndex + 1) % shuffledTips.length;
+                tipBack.textContent = shuffledTips[currentTipIndex];
+                card.classList.add('revealed');
+            }
+        }
+
+        // MINIGAME - TIC TAC TOE
+        let gameBoard = ['', '', '', '', '', '', '', '', ''];
+        let gameActive = true;
+        let currentPlayer = 'X';
+        let wins = 0;
+        let losses = 0;
+        let difficulty = 'medium';
+
+        const winConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8],
+            [0, 3, 6], [1, 4, 7], [2, 5, 8],
+            [0, 4, 8], [2, 4, 6]
+        ];
+
+        function changeDifficulty() {
+            difficulty = document.getElementById('difficultySelect').value;
+        }
+
+        function initGame() {
+            const board = document.getElementById('gameBoard');
+            board.innerHTML = gameBoard.map((cell, i) => `
+                <div class="game-cell" onclick="makeMove(${i})">${cell}</div>
+            `).join('');
+        }
+
+        function makeMove(index) {
+            if (gameBoard[index] === '' && gameActive && currentPlayer === 'X') {
+                gameBoard[index] = 'X';
+                currentPlayer = 'O';
+                updateGame();
+                setTimeout(aiMove, 500);
+            }
+        }
+
+        function getAIMove() {
+            const emptySpots = gameBoard.map((cell, i) => cell === '' ? i : -1).filter(i => i !== -1);
+            
+            if (difficulty === 'easy') {
+                return emptySpots[Math.floor(Math.random() * emptySpots.length)];
+            }
+            
+            if (difficulty === 'hard') {
+                let bestScore = -Infinity;
+                let bestMove = emptySpots[0];
+                
+                for (let spot of emptySpots) {
+                    gameBoard[spot] = 'O';
+                    let score = minimax(gameBoard, 0, false);
+                    gameBoard[spot] = '';
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestMove = spot;
+                    }
+                }
+                return bestMove;
+            }
+            
+            if (Math.random() > 0.5) {
+                let bestScore = -Infinity;
+                let smartMove = emptySpots[0];
+                
+                for (let spot of emptySpots) {
+                    gameBoard[spot] = 'O';
+                    let score = minimax(gameBoard, 0, false);
+                    gameBoard[spot] = '';
+                    if (score > bestScore) {
+                        bestScore = score;
+                        smartMove = spot;
+                    }
+                }
+                return smartMove;
+            }
+            
+            return emptySpots[Math.floor(Math.random() * emptySpots.length)];
+        }
+
+        function minimax(board, depth, isMaximizing) {
+            let winner = checkWinner(board);
+            
+            if (winner === 'O') return 10 - depth;
+            if (winner === 'X') return depth - 10;
+            if (!board.includes('')) return 0;
+            
+            if (isMaximizing) {
+                let bestScore = -Infinity;
+                for (let i = 0; i < board.length; i++) {
+                    if (board[i] === '') {
+                        board[i] = 'O';
+                        let score = minimax(board, depth + 1, false);
+                        board[i] = '';
+                        bestScore = Math.max(score, bestScore);
+                    }
+                }
+                return bestScore;
+            } else {
+                let bestScore = Infinity;
+                for (let i = 0; i < board.length; i++) {
+                    if (board[i] === '') {
+                        board[i] = 'X';
+                        let score = minimax(board, depth + 1, true);
+                        board[i] = '';
+                        bestScore = Math.min(score, bestScore);
+                    }
+                }
+                return bestScore;
+            }
+        }
+
+        function checkWinner(board) {
+            for (let condition of winConditions) {
+                const [a, b, c] = condition;
+                if (board[a] !== '' && board[a] === board[b] && board[b] === board[c]) {
+                    return board[a];
+                }
+            }
+            return null;
+        }
+
+        function aiMove() {
+            if (!gameActive || gameBoard.includes('') === false) return;
+            
+            const randomSpot = getAIMove();
+            gameBoard[randomSpot] = 'O';
+            currentPlayer = 'X';
+            updateGame();
+        }
+
+        function updateGame() {
+            initGame();
+            
+            let winner = checkWinner(gameBoard);
+            
+            if (winner) {
+                if (winner === 'X') {
+                    document.getElementById('gameStatus').textContent = '¡Ganaste! 🎉';
+                    wins++;
+                    document.getElementById('wins').textContent = wins;
+                } else {
+                    document.getElementById('gameStatus').textContent = 'IA ganó 🤖';
+                    losses++;
+                    document.getElementById('losses').textContent = losses;
+                }
+                gameActive = false;
+                return;
+            }
+
+            if (!gameBoard.includes('')) {
+                document.getElementById('gameStatus').textContent = 'Empate! 🤝';
+                gameActive = false;
+            } else {
+                document.getElementById('gameStatus').textContent = currentPlayer === 'X' ? 'Tu turno' : 'IA jugando...';
+            }
+        }
+
+        function resetGame() {
+            gameBoard = ['', '', '', '', '', '', '', '', ''];
+            gameActive = true;
+            currentPlayer = 'X';
+            updateGame();
+        }
+
+        function resetStats() {
+            wins = 0;
+            losses = 0;
+            document.getElementById('wins').textContent = '0';
+            document.getElementById('losses').textContent = '0';
+            resetGame();
+        }
+
+        // FINALE - CONFETTI EXPLOSION
+        function triggerHeartRain() {
+            const symbols = ['❄️', '💙', '⛄', '💎', '✨', '✦', '⚡', '🌨️', '☃️', '🩵'];
+            
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                
+                const startX = Math.random() * window.innerWidth;
+                const startY = -50;
+                
+                confetti.style.left = startX + 'px';
+                confetti.style.top = startY + 'px';
+                
+                const endX = startX + (Math.random() - 0.5) * 200;
+                const endY = window.innerHeight + 50;
+                
+                const duration = Math.random() * 2 + 2;
+                const delay = Math.random() * 0.3;
+                
+                document.body.appendChild(confetti);
+                
+                confetti.animate([
+                    { 
+                        transform: 'translate(0, 0) rotate(0deg)',
+                        opacity: 1
+                    },
+                    { 
+                        transform: `translate(${endX - startX}px, ${endY - startY}px) rotate(360deg)`,
+                        opacity: 0
+                    }
+                ], {
+                    duration: duration * 1000,
+                    delay: delay * 1000,
+                    easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)'
+                });
+                
+                setTimeout(() => confetti.remove(), (duration + delay) * 1000 + 100);
+            }
+        }
+
+        // INIT
+        updateStats();
+        shuffleTips();
+        initGame();
+    </script>
+</body>
+</html>
